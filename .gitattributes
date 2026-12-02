@@ -1,0 +1,6 @@
+# Evidence and source manifests use exact byte hashes. Preserve their original
+# line endings on every OS instead of applying Git's automatic CRLF conversion.
+* -text
+*.pdf binary
+*.png binary
+*.pptx binary
