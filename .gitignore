@@ -1,0 +1,44 @@
+# Local Python and notebook state
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Secrets and machine settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Generated checks, figures and TeX intermediates
+.qa/
+.tools/
+generated_figures/
+*.aux
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Training outputs and datasets are not part of the review source snapshot
+*.ckpt
+*.pt
+*.pth
+*.pkl
+*.arrow
+*.parquet
+marked_run_*/
+lightning_logs/
+**/wandb/
+/data/
+/checkpoints/
+/Submission_Source.bundle

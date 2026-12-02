@@ -15,8 +15,8 @@ defense/                Synchronized slides in PPTX/PDF and Russian/English scri
 planning/               Original proposal and paper-selection files, preserved unchanged
 response/               Response status; no reviews or instructor comments supplied yet
 SHA256SUMS.json          File hashes for this package
-Submission_Source.bundle
-                        Local Git snapshot and version tag, not a public repository URL
+README.md               GitHub landing page, repository links and quick-start commands
+VERSION.json            Version identity and repository URL
 
 QUICK CHECK (Python 3.10+, no ML dependencies or GPU)
   python code/scripts/verify_package.py
@@ -32,11 +32,11 @@ Open code/Run_in_Colab.ipynb in a Colab T4 GPU runtime and run cells in order.
 Read code/README.txt first for Drive storage and checkpoint reuse behavior.
 
 VERSIONED SOURCE
-To inspect the local immutable snapshot:
-  git clone Submission_Source.bundle eventflow-submission
-  git -C eventflow-submission checkout submission-v1.0
-The author's repository URL has not been supplied. This bundle provides an offline
-version record; it does not claim that a public repository has been created.
+Project repository: https://github.com/CoolAndre07/ML
+  git clone https://github.com/CoolAndre07/ML.git
+  git -C ML checkout github-submission-v1.0
+The tag submission-v1.0 preserves the original local packaging snapshot.
+The tag github-submission-v1.0 identifies the GitHub preparation version.
 
 STATUS AND LIMITS
 This is a review package with explicit scientific and administrative gaps. No clean
@@ -46,4 +46,4 @@ Final labeled joint checkpoint binaries are not available locally. Neither propo
 hypothesis is supported. All such limits remain visible in the report.
 Author response cannot be completed before the two reviews and instructor feedback
 arrive. The final archive must then be revised and include the actual response.
-No experiment result, reviewer comment, repository URL or approval is fabricated.
+No experiment result, reviewer comment or approval is fabricated.

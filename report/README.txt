@@ -18,3 +18,6 @@ Format: A4, single column, 11 pt, 25 mm margins. The supplied course rules requi
 6-8 main-text pages excluding references and optional appendices; they do not prescribe
 a conference class, page size, font, column count or a LaTeX template for the report.
 The explicit peer-review formatting rules are not report formatting requirements.
+
+Project repository: https://github.com/CoolAndre07/ML
+Submission version: github-submission-v1.0

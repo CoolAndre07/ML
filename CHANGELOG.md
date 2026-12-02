@@ -1,0 +1,21 @@
+# Change log
+
+## GitHub preparation
+
+- Preserved all three existing submission-packaging commits and the original
+  `submission-v1.0` tag.
+- Restored the verified submission bytes and disabled automatic Git line-ending
+  conversion so evidence hashes survive Windows and Linux checkouts.
+- Added a GitHub README, a Colab entry link, exclusions for training artifacts,
+  the supplied repository URL and an automated evidence-verification workflow.
+- Added a separate GitHub submission version and a checksummed file manifest.
+
+The existing commits record actual packaging stages. They are not a reconstructed
+history of the earlier model-development or training work. Repository preparation
+does not add new experiments or change the report's recorded metrics.
+
+## Original submission snapshot
+
+The preserved snapshot contains the LaTeX report, runnable and executed evidence
+notebooks, upstream EventFlow code and extracted project modules, captured stdout,
+historical validation sweeps, slides, defense scripts and attribution statements.
