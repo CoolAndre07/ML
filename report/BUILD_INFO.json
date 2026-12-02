@@ -1,0 +1,11 @@
+{
+  "report_engine": "Tectonic 0.17.0 (XeTeX-based)",
+  "source_format": "LaTeX article, A4, single column, 11pt, 25mm margins",
+  "main_text_pages": 8,
+  "total_pages": 11,
+  "packaging_python": "3.10.9 (tags/v3.10.9:1dd9be6, Dec  6 2022, 20:01:21) [MSC v.1934 64 bit (AMD64)]",
+  "figure_library_reportlab": "5.0.0",
+  "render_library_pymupdf": "1.27.2.3",
+  "new_ml_training_performed": false,
+  "scope": "Packaging and rendering versions only; original ML runtime versions are separately recorded in code/environment_recorded.json."
+}
