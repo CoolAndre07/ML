@@ -1,5 +1,14 @@
 # Change log
 
+## Taxi ablation notebook
+
+- Added a standalone run-all Colab notebook for a paired fresh weight-0/weight-2
+  Taxi objective control, with shared count predictions and common checkpoint rules.
+- Added measured fit time/peak CUDA memory, interruption recovery, forecast W1,
+  explicitly defined padded rank MSE, approximate RK2 conditional NLL and ZIP export.
+- Added analytic and end-to-end CPU software checks. No new model-quality result
+  or completed Colab T4 run is claimed by this code change.
+
 ## GitHub preparation
 
 - Preserved all three existing submission-packaging commits and the original

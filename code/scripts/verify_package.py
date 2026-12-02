@@ -46,14 +46,15 @@ for rel,digest in manifest['project_modules'].items():
 count=0
 for p in (ROOT/'code').rglob('*.py'):
     compile(p.read_text(encoding='utf-8'),str(p),'exec');count+=1
-run=json.loads((ROOT/'code'/'Run_in_Colab.ipynb').read_text(encoding='utf-8'))
-for i,c in enumerate(run['cells'],1):
-    if c['cell_type']!='code':continue
-    assert not c.get('outputs') and c.get('execution_count') is None
-    # IPython shell/package magic is replaced only for this syntax check.
-    src=''.join(c['source'])
-    src='\n'.join(re.sub(r'^(\s*)[%!].*',r'\1pass',line) for line in src.splitlines())
-    compile(src,f'notebook_cell_{i}','exec')
+for notebook in (ROOT/'code').glob('*.ipynb'):
+    run=json.loads(notebook.read_text(encoding='utf-8'))
+    for i,c in enumerate(run['cells'],1):
+        if c['cell_type']!='code':continue
+        assert not c.get('outputs') and c.get('execution_count') is None
+        # IPython shell/package magic is replaced only for this syntax check.
+        src=''.join(c['source'])
+        src='\n'.join(re.sub(r'^(\s*)[%!].*',r'\1pass',line) for line in src.splitlines())
+        compile(src,f'{notebook.name}:cell_{i}','exec')
 checksum_file=ROOT/'SHA256SUMS.json'
 if checksum_file.exists():
     for rel,digest in json.loads(checksum_file.read_text(encoding='utf-8')).items():

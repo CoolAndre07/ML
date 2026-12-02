@@ -70,6 +70,13 @@ git add SHA256SUMS.json
 
 ## Run training in Colab
 
+For the new paired Taxi objective control, use
+[Taxi_Ablation_Run_All.ipynb](https://colab.research.google.com/github/CoolAndre07/ML/blob/ablation-v1.0/code/Taxi_Ablation_Run_All.ipynb).
+Select T4, run all and authorize Drive. It trains fresh weight-0/weight-2 models
+with paired initialization, then exports time metrics and measured resources.
+Read the [ablation protocol](code/ablation/README.md). This notebook prepares a new
+experiment; no ablation result is claimed until it has actually been run.
+
 [Open the runnable notebook in Google Colab](https://colab.research.google.com/github/CoolAndre07/ML/blob/main/code/Run_in_Colab.ipynb)
 
 1. Select **Runtime > Change runtime type > T4 GPU**.
