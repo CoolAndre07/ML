@@ -58,6 +58,16 @@ The check verifies hashes, metric arithmetic against captured stdout, counts,
 coverage, historical validation minima and Python/notebook syntax. It does not
 train a model, load final checkpoints or certify an exact likelihood.
 
+After intentional edits, stage added/removed files, refresh the manifest and
+rerun verification before committing:
+
+```bash
+git add .
+python code/scripts/update_checksums.py
+python code/scripts/verify_package.py
+git add SHA256SUMS.json
+```
+
 ## Run training in Colab
 
 [Open the runnable notebook in Google Colab](https://colab.research.google.com/github/CoolAndre07/ML/blob/main/code/Run_in_Colab.ipynb)
