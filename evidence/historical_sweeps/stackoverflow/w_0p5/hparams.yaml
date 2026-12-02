@@ -1,0 +1,10 @@
+mask_maker: null
+lr: 0.001
+weight_decay: 0.0
+annealing: null
+T_max: 64.0
+epochs: 1000
+horizon: 4.0
+long_range: false
+n_marks: 22
+mark_loss_weight: 0.5

@@ -1,0 +1,262 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,microtype}
+\usepackage{graphicx,tabularx,booktabs,array,xcolor}
+\usepackage{enumitem,titlesec,caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Extending EventFlow to Predict Event Types},pdfauthor={Kamilla Farzalieva}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{4pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{8pt}{7pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+\captionsetup{font=small,labelfont=bf}
+\setlist{nosep,leftmargin=*}
+\begin{document}
+{\LARGE\bfseries Extending EventFlow to Predict Event Types\par}
+\vspace{4pt}
+{\normalsize Kamilla Farzalieva \quad S11\par}
+{\small Machine Learning Research Seminar \quad Autumn 2026\par}
+\vspace{8pt}
+
+\section*{Abstract}
+EventFlow generates future event times without predicting events autoregressively. This project extends its implementation with categorical embeddings and a masked discrete head sharing Transformer weights with the temporal flow. The study compares the extension with a time-only model and history-based type classifiers on StackOverflow and Taxi, and reports a temporal diagnostic on unmarked Reddit-C. Final notebook outputs show W1 reductions of 1.17\% and 21.62\% on StackOverflow and Taxi. Matched-event type accuracy is 44.09\% and 45.49\%, only 0.65 and 0.11 percentage points above the selected history baseline. Taxi conditional time NLL improves by 0.258 nats/event; Reddit-C worsens, while tied StackOverflow timestamps invalidate the implemented continuous score. Historical validation sweeps favor a type-loss weight of 2.0. Neither proposal hypothesis is supported at its stated cross-dataset threshold. The contribution is an implemented extension and a documented evaluation, with limited seed coverage, reused comparators and an approximate likelihood calculation.
+
+\section{Research question and scope}
+Temporal point processes describe events occurring at irregular times. Given an observed history and a future window, forecasting must determine both how many events occur and their times. Many applications also require categories, such as action types. A model of event times alone leaves that information unspecified.
+
+Kerrigan, Nelson and Smyth introduce EventFlow, a non-autoregressive model based on flow matching \cite{eventflow}. The authors report 20--53\% lower forecasting error than their nearest baseline on seven real-world datasets, using normalized sequence distance and five random seeds. Their study also evaluates unconditional generation on real and synthetic data. Marks and spatial structure are outside its scope.
+
+The project asks whether adding discrete type supervision to a shared temporal model improves both time forecasting and category prediction. Its contribution comprises an aligned marked-data pipeline, a time/type model, a combined training objective, and evaluation against temporal and historical comparators. Numerical improvements are evaluated separately from successful implementation.
+
+This is a reduced extension study, not a replication of the paper's complete benchmark. StackOverflow and Taxi provide labels; the available Reddit-C file does not. The original paper's ranking, five-seed evidence and 20--53\% claim are not reproduced here. Recorded final notebook outputs establish the reported project metrics; no new model training was performed when preparing this report.
+
+\clearpage
+\section{Source method and related work}
+Flow matching learns a velocity field transporting a simple reference distribution toward a data distribution by regression on intermediate states \cite{flowmatching}. EventFlow adapts this construction to variable-length event sequences through balanced couplings: paired reference and target sequences have the same count. For forecasting, a separate count model conditions on history; a Transformer-based vector field generates the event times for that count \cite{eventflow}.
+
+Sampling draws a reference sequence and integrates its learned ODE. Future positions are updated together, but numerical integration can require multiple network evaluations. Training a velocity field does not itself produce a directly reported observed-data likelihood. This distinction motivates the separate conditional NLL estimator in the project.
+
+Discrete flow matching provides a framework for transporting between discrete distributions with learned posteriors \cite{discrete}. This implementation uses a restricted absorbing-MASK construction for event categories rather than claiming to reproduce every probability path or result in that framework. A categorical head estimates hidden types while the temporal head predicts continuous velocity.
+
+Triangular-map TPP models offer another connection between invertible transformations and continuous-time event distributions \cite{triangular}. The project's finite-window logistic stick-breaking coordinates provide an explicit map between unconstrained coordinates and ordered times. This fixed transform is an engineering component; it is not the learnable adaptive time reparameterization considered as an alternative proposal idea.
+
+\vspace{4pt}{\small\itshape Table 1. Source study and this experiment. Published and local scores are not interchangeable.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=0.5149\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.2090\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.2761\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Aspect} & \textbf{EventFlow paper \cite{eventflow}} & \textbf{This project} \\
+\midrule
+Prediction target & Unmarked event times and counts & Times/counts; types on two datasets \\
+Main forecast evidence & Sequence distance; seven real datasets; five seeds & Recorded W1; three datasets; one selected final model \\
+Forecast windows & Multiple sampled test cutoffs & One deterministic cutoff per sequence \\
+Training and comparison & Paper-specific baseline architectures & Reduced 128-dimensional Transformer; reused comparators \\
+Likelihood criterion & Not the 20--53\% headline result & Numerical time NLL conditional on true count \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+\subsection*{Proposal commitments}
+The proposal \cite{proposal} selected marked TPPs over adaptive time reparameterization and missing-data robustness. H1 required at least a 10\% time-NLL reduction on two of Reddit, StackOverflow and Taxi. H2 required at least 70\% type accuracy above a history classifier. The planned three-seed summaries, encoder ablation, frozen-time ablation and MSE report are incomplete. Section 8 and Appendix A identify these departures.
+
+\clearpage
+\section{Implemented extension}
+\subsection*{Aligned data and shared model}
+Each event is represented by its time and integer type. MarkedSequence preserves source timestamps in float64 for likelihood diagnostics and supplies float32 network inputs. MarkedBatch pads sequences and carries a boolean validity mask; class zero is not a padding indicator. The same sorting permutation is applied to target times, types and masks.
+
+MarkedPredictionPointDataModel reuses the base time, position and input modules, Transformer and temporal output layer. An embedding with C+1 entries includes C genuine categories and a MASK token. A linear mark head produces C logits. Historical type embeddings enter the context. The temporal path excludes unknown future type states, allowing a time field conditional on observed history and event count.
+
+For C>1, a second pass through the same Transformer weights includes future mark-state embeddings and predicts types. Thus parameters are shared, while time and mark computations differ. Gradients from type training can affect shared temporal parameters; the instantaneous temporal field still excludes unknown future marks. The event-count predictor remains separate.
+
+\subsection*{Joint objective}
+A random training cutoff separates observed context from the target window. Future relative times are transformed to unconstrained coordinates, Gaussian reference samples are drawn, and a random flow time defines an interpolant and target velocity. A future mark is revealed with probability equal to flow time; the remaining positions are MASK.
+
+\begin{equation}\mathcal{L}_{\mathrm{total}}=\mathcal{L}_{\mathrm{time}}+w\mathcal{L}_{\mathrm{mark}}.\end{equation}
+The temporal term regresses the target velocity and is normalized by valid target-event count. The mark term uses cross-entropy on still-masked valid positions, weighted by the inverse unrevealed probability and normalized by all valid target positions. The final labeled-data setting uses w=2.0; Reddit uses w=0. The temporal training loss is not time NLL.
+
+\subsection*{Time coordinates and generation}
+For ordered relative times $0<\tau_1<\cdots<\tau_N<H$, define
+\begin{equation}
+q_i=\frac{\tau_i-\tau_{i-1}}{H-\tau_{i-1}},\qquad
+u_i=\log\frac{q_i}{1-q_i},\qquad \tau_0=0.
+\end{equation}
+Decoding allocates sigmoid fractions of the remaining horizon, enforcing ordering in exact arithmetic. Ties require boundary clipping and cannot receive a valid score under this continuous transform.
+At forecasting time, count-logit argmax supplies N. Euler integration generates N temporal coordinates, while hidden types are progressively revealed using argmax or categorical sampling. Decoded times and types are sorted together. Even argmax decoding retains randomness in reference samples and reveal times. No true future count or timestamp is supplied to forecast generation.
+
+\clearpage
+\section{Experimental protocol and metrics}
+\vspace{4pt}{\small\itshape Table 2. Observed data partitions and label availability. Counts are sequences, not events.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=1.3881\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8955\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.0299\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8955\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8955\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8955\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Dataset} & \textbf{Train} & \textbf{Validation} & \textbf{Test} & \textbf{Classes} & \textbf{T max} \\
+\midrule
+StackOverflow & 1,401 & 401 & 401 & 22 & 64 \\
+Taxi & 1,400 & 200 & 400 & 10 & 24 \\
+Reddit-C & 1,084 & 135 & 136 & Unmarked & 24 \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+StackOverflow and Taxi use the supplied Hugging Face partitions. Reddit arrivals are loaded from the public triangular-TPP file, sorted and split at sequence level with seed 42 into approximately 80/10/10. Its single placeholder mark supports a shared interface and carries no semantic type information. The horizon is 4.0 in prepared-data units.
+
+The architecture uses d\_model=128, d\_ff=256, N=6 and four attention heads. Labeled batches contain 32 sequences; Reddit batches contain four. The flow constructors receive lr=0.001 and weight\_decay=0. Joint training uses a 30-epoch Trainer budget, gradient clipping at 1.0 and GaussianInterpolant std=\(10^{-5}\). Recorded runtime information identifies Tesla T4, PyTorch 2.14.1+cu130 and Lightning 2.6.0.
+
+Final StackOverflow and Taxi candidates use seed 123, with best checkpoints selected by validation mark loss. A prior candidate is also compared on validation. The final decoder grid crosses 25/50/100 steps with argmax/sampling and selects accuracy, then Macro-F1 and coverage as tie-breakers. Both final models select the fresh candidate, 25 steps and argmax. Count and time-only checkpoints are reused; the final pass does not retrain them at seed 123.
+
+\subsection*{Forecast metrics}
+W1 is the notebook's forecast\_wasserstein sequence-distance output; lower is better. Count MAE averages absolute count error over test sequences. Hungarian matching minimizes absolute time distance before computing type accuracy and Macro-F1. The same matched true targets are used for the selected history comparator. No maximum temporal match-distance threshold is imposed. Coverage is matched pairs divided by all true target events; it is not temporal precision.
+
+\subsection*{Likelihood protocol}
+Time NLL is conditional on history and the true future count. A reverse-flow calculation includes Gaussian reference density, a Hutchinson divergence estimate using two probes and the time-transform Jacobian. Results are event-weighted nats/event. Count NLL is separate. A 16/32-step comparison on one validation batch triggers a 64-step check if relative change exceeds 5\%. Boundary clipping or non-finite scores invalidate the estimate. These are limited numerical diagnostics, not a guarantee of exact likelihood.
+
+\clearpage
+\section{Temporal results and the first hypothesis}
+\vspace{4pt}{\small\itshape Table 3. Forecasting outputs reconstructed from the final notebook. Lower W1 and Count MAE are better.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=1.1567\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.0075\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.0075\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8955\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.9328\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Dataset} & \textbf{Time-only W1} & \textbf{Candidate W1} & \textbf{W1 decrease} & \textbf{Count MAE} \\
+\midrule
+StackOverflow & 1.6684 & 1.6490 & 1.17\% & 2.618 \\
+Taxi & 3.5796 & 2.8058 & 21.62\% & 2.228 \\
+Reddit-C & 14.4938 & 14.4406 & 0.37\% & 25.191 \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+\begin{center}\includegraphics[width=.94\linewidth]{figures/w1_comparison.pdf}\end{center}
+{\small\itshape Figure 1. Relative decrease in recorded W1. These point estimates have no seed-based error bars. Reddit is a temporal diagnostic without type supervision.\par}
+Taxi has the largest W1 improvement, from 3.5796 to 2.8058. StackOverflow improves slightly. The final Reddit output is 14.4406 versus 14.4938, a 0.37\% decrease. Reddit does not test the effect of real category supervision.
+
+\vspace{4pt}{\small\itshape Table 4. Approximate conditional time NLL. \(\Delta\) is candidate minus baseline, in nats/event.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=1.0448\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8582\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8582\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8209\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.4179\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Dataset} & \textbf{Time-only} & \textbf{Candidate} & \textbf{\(\Delta\) NLL} & \textbf{H1 dataset status} \\
+\midrule
+StackOverflow & Not valid & Not valid & --- & 8 tied gaps \\
+Taxi & -0.3393 & -0.5974 & -0.2581 & Threshold met \\
+Reddit-C & -2.1533 & -1.9098 & 0.2435 & Worse; unmarked \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+Taxi passes the notebook's per-dataset criterion: its 0.2581 nats/event decrease corresponds to 76.09\% under 100\(\times\)(baseline-candidate)/|baseline|. Continuous NLL can be negative, and this percentage depends on the chosen convention and time scale. Reddit worsens by 0.2435 nats/event. StackOverflow has eight zero-length gaps even at source precision. Only one dataset passes, so H1 is not supported. Moreover, unmarked Reddit is not a direct test of the proposed time-type coupling.
+
+\clearpage
+\section{Event type results and failure analysis}
+\vspace{4pt}{\small\itshape Table 5. Type scores on identical matched targets. Accuracy and coverage are percentages; Macro-F1 is a fraction.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=1.2537\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.9403\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.9851\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8955\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.9403\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.9851\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Dataset} & \textbf{Joint acc.} & \textbf{History acc.} & \textbf{Joint F1} & \textbf{History F1} & \textbf{Coverage} \\
+\midrule
+StackOverflow & 44.09 & 43.45 & 0.0524 & 0.0365 & 61.31 \\
+Taxi & 45.49 & 45.38 & 0.1274 & 0.1180 & 95.37 \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+The selected unweighted logistic classifier uses up to five observed type IDs as numeric lag features. Balanced logistic regression and last-observed-type prediction are alternative validation candidates; training majority is reported as an additional test control. This is not the proposal's separately trained classifier using the same neural encoder. The comparator's numeric encoding of category IDs also limits its strength.
+
+Joint accuracy exceeds the selected history baseline by 0.647 and 0.115 percentage points on StackOverflow and Taxi. Neither reaches 70\%, so H2 is not supported. The study supplies no repeated-seed confidence interval for these small differences. Macro-F1 improves over the selected comparator but remains low; it does not indicate strong recognition across categories.
+
+\begin{center}\includegraphics[width=1.0\linewidth]{figures/type_concentration.pdf}\end{center}
+{\small\itshape Figure 2. Matched-target and predicted-type distributions from final stdout. Categories are anonymous dataset IDs. These are distributions of matched predictions, not all generated events.\par}
+On StackOverflow, 1,181 of 1,236 matched predictions are class 3 (95.55\%), although that class accounts for 535 targets (43.28\%). Class 8 accounts for 283 targets but receives no predictions. Thus a common-class strategy explains much of the moderate accuracy while leaving many categories unrecognized. Taxi also concentrates predictions on classes 3 and 8: 5,160 of 5,227 matched predictions (98.72\%). These histograms provide a measured failure analysis without assuming a specific untested training mechanism.
+
+StackOverflow matches 1,236 of 2,016 true future events, leaving 780 outside the type-score denominator. Taxi matches 5,227 of 5,481. Because matching has no temporal tolerance, high coverage alone cannot establish temporally accurate category forecasting. The sklearn Macro-F1 call uses classes present in its arrays, whereas the printed per-class report explicitly lists all configured classes; their macro summaries need not coincide.
+
+\clearpage
+\section{Historical weight sensitivity and controls}
+Saved sweeps provide a limited ablation of the relative type objective. StackOverflow marked\_run\_07 and Taxi marked\_run\_05 each record four weights under architecture tag stickbreaking\_nll\_v1. Their hyperparameter files agree on horizon 4, learning rate 0.001, zero weight decay and the dataset-specific time scale. Each candidate's CSV contains 30 epochs and its minimum validation mark loss matches the sweep JSON. These records are historical validation evidence, not additional final test runs.
+
+\vspace{4pt}{\small\itshape Table 6. Best recorded validation mark loss from historical sweeps. Lower is better; no error bars are available.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=1.0149\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.0746\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.0746\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8358\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Type-loss weight} & \textbf{StackOverflow} & \textbf{Taxi} & \textbf{Epoch budget} \\
+\midrule
+0.25 & 1.4564 & 0.9652 & 30 \\
+0.5 & 1.4437 & 0.9452 & 30 \\
+1.0 & 1.4477 & 0.6995 & 30 \\
+2.0 & 1.4246 & 0.5565 & 30 \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+Weight 2.0 yields the lowest recorded validation mark loss on both datasets. The reduction relative to weight 0.25 is about 2.18\% on StackOverflow and 42.35\% on Taxi. StackOverflow is not monotonic: weight 1.0 is slightly worse than 0.5. This supports the recorded choice within the tested grid, not a globally optimal weight or a reliable generalization benefit. The final fresh-seed runs test only 2.0 and must not be presented as a new four-weight sweep.
+
+The validation loss is stochastic because its cutoff, flow time and masking are resampled. The preserved summaries and CSV verify the values and 30-epoch budgets, but do not by themselves establish identical initialization, random draws or unchanged historical source code. There is no paired multi-seed sensitivity curve. Shared-versus-separate encoders, freezing the time component, and a same-architecture zero-mark-loss control were not evaluated in the final study. The temporal comparator differs in architecture/context use, so it is not a clean isolation of only the mark-loss term.
+
+\vspace{4pt}{\small\itshape Table 7. Additional type controls on the final matched targets. These controls do not replace the validation-selected comparator.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=1.2090\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8955\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8955\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Comparator} & \textbf{StackOverflow acc. (\%)} & \textbf{Taxi acc. (\%)} \\
+\midrule
+Training majority & 43.28 & 44.58 \\
+Last observed type & 32.36 & 35.85 \\
+Selected history logistic & 43.45 & 45.38 \\
+Joint model & 44.09 & 45.49 \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+The last-type baseline has higher Macro-F1 than the selected history logistic on StackOverflow (0.0809 versus 0.0365), despite lower accuracy. Selection favors accuracy, so a claim of superiority over every history method on every metric would be incorrect. The joint model's 0.0524 Macro-F1 does not beat that last-type control.
+
+\clearpage
+\section{Limitations contribution and conclusions}
+Data and protocol departures. StackOverflow and Taxi partitions are not the planned 80/10/10 splits. Reddit has no real marks. The deterministic cutoff uses the full record's last timestamp to place an evaluation window; it is an offline evaluation rule rather than a general online deployment policy. The paper's multi-cutoff test protocol and five-seed benchmark are not reproduced. MSE promised in the proposal is not separately reported.
+
+Training and comparison limits. The final labeled candidates use seed 123, while earlier comparators and candidates are reused. Selection among a fresh and previous model is not a three-seed mean and standard deviation. Full compute parity is not demonstrated by the final pass; no complete wall-clock/peak-memory comparison is available. The executed notebook clones an unpinned branch, but its saved output identifies upstream commit 4c29a74. The submission snapshot fixes its resolved full hash. Dataset revisions and the full runtime package freeze were not recorded. A larger architecture or other hyperparameters could change the result, but that is untested.
+
+Likelihood limits. The reported temporal density conditions on true count, uses numerical divergence and is not the complete likelihood of marked sequences. The validation stability check covers one batch. The implementation's solver tag says midpoint, but its code updates the state using one velocity evaluation at an interval-midpoint time without a spatial midpoint stage; it is not a full midpoint RK2 method. Scores should be treated as approximate operational estimates. Tied-time clipping excludes StackOverflow. Appendix B records further estimator details.
+
+Reddit checkpoint selection is particularly limited. A one-class placeholder makes its mark cross-entropy zero, while its inherited callback monitors val\_mark\_loss. The selected candidate is an epoch-0 checkpoint reused in the final pass. This does not select the best temporal Reddit model and weakens any interpretation of that comparison as a test of joint learning.
+
+\subsection*{Contribution and assistance}
+The project adapts the authors' released EventFlow implementation \cite{repository}, identified by saved stdout as commit 4c29a74. Project-specific additions comprise the marked data objects, categorical embedding/head, masked objective, finite-window coordinate helpers, batched generation and evaluation logic. Codex assisted substantially with implementation, debugging, evidence extraction, analysis and report/presentation drafting. Training outputs were produced in the supplied Colab notebook. Independent student verification beyond the preserved checks is not asserted. A separate contribution statement lists inherited components, project additions, assistance and verification limits.
+
+\subsection*{Conclusion}
+The extension produces time-type forecasts and modest type-accuracy differences relative to a simple history comparator. Taxi improves in both recorded W1 and approximate conditional NLL. Nevertheless, H1 passes on only one dataset and H2 fails the 70\% threshold on both labeled datasets. These experiments do not support the proposal at its stated thresholds and do not prove that joint modeling is generally ineffective. A stronger follow-up would fix experiment provenance, use labeled data throughout, add isolating controls and repeat independent seeds before making superiority claims.
+
+\clearpage\bibliographystyle{unsrtnat}\nocite{evidence}\bibliography{references}
+\clearpage\appendix\section{Experiment provenance and proposal status}
+\vspace{4pt}{\small\itshape Table A1. Checkpoint provenance printed in the executed final notebook. Paths are relative to MyDrive/QQQ.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=0.5821\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.2985\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.1194\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Dataset} & \textbf{Final candidate or reused model} & \textbf{Comparators} \\
+\midrule
+StackOverflow & run\_12 joint; epoch 18; seed 123 & count run\_03; time-only run\_07 \\
+Taxi & run\_07 joint; epoch 26; seed 123 & count run\_01; time-only run\_05 \\
+Reddit-C & candidate from run\_02; epoch 0; reused in run\_04 & count run\_01; time-only run\_02 \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+Run labels in this table abbreviate marked\_run\_XX. Final labeled checkpoints are not included among the older local checkpoint folders. Their existence is recorded by saved Colab outputs, but binary verification of those final files was not performed for this report. Use the exact Drive paths in notebook\_stdout.json rather than selecting the newest local checkpoint by name.
+
+\vspace{4pt}{\small\itshape Table A2. Status of the ten improvement directions listed in the proposal.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=0.8358\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.1642\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Idea} & \textbf{Status in this study} \\
+\midrule
+1 Marked TPP extension & Implemented; evaluated on StackOverflow and Taxi \\
+2 Adaptive time reparameterization & Not implemented; fixed stick-breaking is not a learned adaptive transform \\
+3 Adaptive ODE solver & Not implemented; fixed-step grids and a refinement diagnostic only \\
+4 Count-time shared model and consistency loss & Not implemented; count predictor remains separate \\
+5 Edit-based flow matching & Not implemented \\
+6 Generation beyond forecasting & Not evaluated in the project \\
+7 Robustness through random event removal & Not evaluated; masking future type labels is a different mechanism \\
+8 One-step distillation & Not implemented \\
+9 Intensity regularization & Not implemented \\
+10 Efficient attention replacement & Not implemented \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+The final run does not complete the proposal's encoder or frozen-time ablations. The historical weight sensitivity is retained as a narrower recorded ablation and should not be described as a complete methodological dissection. The results are compatible with the seminar's allowance for negative findings \cite{seminar}, but do not by themselves establish that every assessment criterion has been fulfilled.
+
+\clearpage\section{Numerical and reproducibility notes}
+\subsection*{Conditional density interpretation}
+The score concerns $p(\boldsymbol{\tau}\mid\mathcal{H},N)$, conditional on observed history and the true future count. It excludes future mark likelihood. Reverse integration approximates $A=\sum_k\Delta s_k\,\mathrm{div}\,v_k$. The implemented sequence score is
+\begin{equation}
+\widehat{\mathrm{NLL}}=-[\log p_0(\boldsymbol{u}_0)+A]
++\log\left|\det\frac{\partial\boldsymbol{\tau}}{\partial\boldsymbol{u}}\right|.
+\end{equation}
+Network and ODE state use model precision; source-gap encoding and the transform Jacobian use float64. Event NLL divides summed nonempty-sequence contributions by the total number of future events.
+The final configuration imports GAUSS\_prior, not GAUSS\_prior\_sorted. An inherited comment mentions an n! sorted-Gaussian factor, but no log-factorial term is added in the estimator. This report does not credit an absent correction. The Gaussian scale is taken from a field named GAUSS\_var and used as a standard deviation in the formula; an exact density audit requires checking that interpretation against the version of prior.sample actually executed. These issues limit claims of exact likelihood fidelity.
+
+\vspace{4pt}{\small\itshape Table B1. Numerical diagnostics recorded in the final run.\par}\nopagebreak[4]
+\begingroup\small
+\begin{tabularx}{\linewidth}{>{\hsize=1.0075\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.5970\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.3060\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=0.8955\hsize\linewidth=\hsize\raggedright\arraybackslash}X>{\hsize=1.1940\hsize\linewidth=\hsize\raggedright\arraybackslash}X}\toprule
+\textbf{Dataset} & \textbf{Test steps} & \textbf{Final validation changes} & \textbf{Clipped targets} & \textbf{Status} \\
+\midrule
+StackOverflow & 64 & 2.79\% / 2.83\% & 8 / 8 & Excluded \\
+Taxi & 32 & 2.37\% / 1.58\% & 0 / 0 & Operationally valid \\
+Reddit-C & 32 & 0.57\% / 0.76\% & 0 / 0 & Operationally valid \\
+\bottomrule\end{tabularx}\par\endgroup\vspace{3pt}
+Changes are candidate/baseline comparisons at the final tested resolution on one validation batch; they are not uncertainty intervals. For StackOverflow, the first 16/32-step changes exceeded 5\%, triggering 32/64 comparison. Count NLL in nats/sequence is 2.5427, 2.4537 and 4.5749 for StackOverflow, Taxi and Reddit-C. The same count model serves both temporal models within each dataset.
+
+\subsection*{Reproducing the supplied evidence}
+The submission includes the unchanged executed notebook as evidence and a separate runnable notebook with a pinned upstream commit. Machine-readable final results, historical validation sweeps, captured stdout and checksums identify the reported numbers. The source archive includes the upstream code and license, extracted project modules, dataset configurations, preparation instructions and exact entry points. The report LaTeX sources and vector figures are included.
+
+A full training rerun requires a Colab GPU, Drive authorization and the data-loading stages in the runnable notebook. Cells execute in order. Checkpoint reuse is explicit in the historical protocol; a clean Drive artifact root is needed for an independent fresh run. The package records measured versions where available and marks unrecorded dependencies, dataset revisions and training wall-clock/peak-memory measurements as unavailable. Packaging and source checks do not constitute a fresh GPU training run. No synthetic timing or missing-run result is supplied.
+
+\end{document}

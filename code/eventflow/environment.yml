@@ -1,0 +1,22 @@
+name: eventflow
+
+channels:
+- conda-forge
+- defaults
+
+dependencies:
+- python=3.10
+- libstdcxx-ng
+- numpy==2.2
+- scipy==1.15
+- matplotlib==3.10
+- pip
+- pip:
+  - torch==2.5
+  - torchvision
+  - lightning==2.6
+  - tensorboard==2.20
+  - einops==0.8
+  - typeguard==2.13.3
+  - torchtyping==0.1.5
+  - tqdm==4.67

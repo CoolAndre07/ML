@@ -1,0 +1,20 @@
+{
+  "reported_by_notebook": {
+    "python_family": "3.13 (tracebacks); exact patch not recorded",
+    "torch": "2.14.1+cu130",
+    "lightning": "2.6.0",
+    "typeguard": "2.13.3",
+    "torchtyping": "0.1.5",
+    "gpu": "Tesla T4"
+  },
+  "unrecorded": [
+    "full pip freeze",
+    "datasets version/revision",
+    "scipy version",
+    "scikit-learn version",
+    "exact Python patch",
+    "CUDA driver version",
+    "full wall-clock and peak GPU memory"
+  ],
+  "dependency_scope": "Direct installation pins are in requirements-colab.txt; this partial record does not establish a bit-identical environment."
+}

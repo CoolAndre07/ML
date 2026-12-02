@@ -1,0 +1,26 @@
+{
+  "selected_mark_loss_weight": 2.0,
+  "runs": [
+    {
+      "mark_loss_weight": 0.25,
+      "best_val_mark_loss": 0.9652299284934998,
+      "checkpoint": "/content/drive/MyDrive/QQQ/taxi/marked_run_05/mark_sweep/w_0p25/checkpoints/best-epoch=04-val_mark_loss=0.9652.ckpt"
+    },
+    {
+      "mark_loss_weight": 0.5,
+      "best_val_mark_loss": 0.9452347755432129,
+      "checkpoint": "/content/drive/MyDrive/QQQ/taxi/marked_run_05/mark_sweep/w_0p5/checkpoints/best-epoch=29-val_mark_loss=0.9452.ckpt"
+    },
+    {
+      "mark_loss_weight": 1.0,
+      "best_val_mark_loss": 0.6995192766189575,
+      "checkpoint": "/content/drive/MyDrive/QQQ/taxi/marked_run_05/mark_sweep/w_1p0/checkpoints/best-epoch=28-val_mark_loss=0.6995.ckpt"
+    },
+    {
+      "mark_loss_weight": 2.0,
+      "best_val_mark_loss": 0.5564509034156799,
+      "checkpoint": "/content/drive/MyDrive/QQQ/taxi/marked_run_05/mark_sweep/w_2p0/checkpoints/best-epoch=27-val_mark_loss=0.5565.ckpt"
+    }
+  ],
+  "architecture_tag": "stickbreaking_nll_v1"
+}

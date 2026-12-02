@@ -1,0 +1,13 @@
+# Direct requirements fixed by the executed notebook cell 6.
+# Colab's CUDA-enabled PyTorch is supplied by the runtime; do not replace it with a CPU wheel.
+# This is not a full historical lockfile. Unrecorded versions remain explicit below.
+lightning==2.6.0
+pytorch-lightning==2.6.0
+tensorboard==2.20.0
+einops==0.8.1
+typeguard==2.13.3
+torchtyping==0.1.5
+tqdm==4.67.1
+datasets
+scipy
+scikit-learn

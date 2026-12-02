@@ -1,0 +1,28 @@
+{
+  "dataset": "reddit_askscience_comments",
+  "t_max": 24,
+  "horizon": 4.0,
+  "mark_classes": 1,
+  "semantic_marks_available": false,
+  "batch_size": 4,
+  "num_workers": 0,
+  "mark_loss_weight": 0.0,
+  "seed_or_reused_candidate_seed": 42,
+  "max_epochs": 30,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0,
+  "d_model": 128,
+  "d_ff": 256,
+  "transformer_layers": 6,
+  "attention_heads": 4,
+  "gradient_clip_val": 1.0,
+  "split_sequence_counts": {
+    "train": 1084,
+    "validation": 135,
+    "test": 136
+  },
+  "generated_forecast_steps": 25,
+  "nll_probes": 2,
+  "nll_steps": 32,
+  "role": "Documented settings extracted from the run, not a separate CLI configuration loader."
+}

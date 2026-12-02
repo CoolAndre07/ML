@@ -1,0 +1,63 @@
+\begin{thebibliography}{8}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Kerrigan et~al.(2026)Kerrigan, Nelson, and Smyth]{eventflow}
+Gavin Kerrigan, Kai Nelson, and Padhraic Smyth.
+\newblock {EventFlow}: Forecasting temporal point processes with flow matching.
+\newblock In \emph{Proceedings of AISTATS}, volume 300, pages 3124--3132. PMLR,
+  2026.
+\newblock URL \url{https://proceedings.mlr.press/v300/kerrigan26a.html}.
+
+\bibitem[Lipman et~al.(2023)Lipman, Chen, Ben-Hamu, Nickel, and
+  Le]{flowmatching}
+Yaron Lipman, Ricky T.~Q. Chen, Heli Ben-Hamu, Maximilian Nickel, and Matt Le.
+\newblock Flow matching for generative modeling.
+\newblock In \emph{ICLR}, 2023.
+\newblock URL \url{https://openreview.net/forum?id=PqvMRDCJT9t}.
+
+\bibitem[Gat et~al.(2024)Gat, Remez, Shaul, Kreuk, et~al.]{discrete}
+Itai Gat, Tal Remez, Neta Shaul, Felix Kreuk, et~al.
+\newblock Discrete flow matching.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~37, 2024.
+\newblock URL
+  \url{https://proceedings.neurips.cc/paper_files/paper/2024/hash/f0d629a734b56a642701bba7bc8bb3ed-Abstract-Conference.html}.
+
+\bibitem[Shchur et~al.(2020)Shchur, Gao, Bilo{\v{s}}, and
+  G{\"u}nnemann]{triangular}
+Oleksandr Shchur, Nicholas Gao, Marin Bilo{\v{s}}, and Stephan G{\"u}nnemann.
+\newblock Fast and flexible temporal point processes with triangular maps.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, 2020.
+\newblock URL
+  \url{https://proceedings.neurips.cc/paper/2020/hash/00ac8ed3b4327bdd4ebbebcb2ba10a00-Abstract.html}.
+
+\bibitem[Farzalieva(2026{\natexlab{a}})]{proposal}
+Kamilla Farzalieva.
+\newblock {S11} project proposal, 2026{\natexlab{a}}.
+\newblock Submitted student project plan. Hypotheses are distinguished from
+  experimental evidence.
+
+\bibitem[Kerrigan and contributors(2026)]{repository}
+Gavin Kerrigan and contributors.
+\newblock {EventFlow} source code, 2026.
+\newblock URL \url{https://github.com/GavinKerrigan/eventflow}.
+\newblock Saved notebook stdout identifies commit 4c29a74; full hash
+  4c29a74ce9ed31405d1d247a9444d3259ea17b8d.
+
+\bibitem[Farzalieva(2026{\natexlab{b}})]{evidence}
+Kamilla Farzalieva.
+\newblock Project experiment evidence, 2026{\natexlab{b}}.
+\newblock Frozen executed final notebook, captured stdout and historical
+  validation sweeps, supplied with the submission.
+
+\bibitem[{Machine Learning Research Seminar}(2026)]{seminar}
+{Machine Learning Research Seminar}.
+\newblock Programme, assessment regulations and submission schedule, 2026.
+\newblock Course document supplied with the project, Autumn 2026.
+
+\end{thebibliography}

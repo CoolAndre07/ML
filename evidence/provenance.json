@@ -1,0 +1,20 @@
+{
+  "source_notebook": "evidence/executed_final_notebook.ipynb",
+  "sha256": "7b3be811931e5bcb9fbd2cc1579823a43e171a3e01661ccb2d215b610fc16b47",
+  "final_run_ids": {
+    "StackOverflow": "marked_run_12",
+    "Taxi": "marked_run_07",
+    "Reddit-C": "marked_run_04"
+  },
+  "local_training_performed_for_report": false,
+  "tables_reconstructed_from": "Persisted notebook stdout; historical sweeps checked against CSV epoch logs.",
+  "upstream_commit": "4c29a74ce9ed31405d1d247a9444d3259ea17b8d",
+  "upstream_commit_scope": "Saved cell-5 stdout identifies 4c29a74. Full hash resolved during packaging. Original clone was not pinned; submission source is pinned.",
+  "checkpoint_scope": "Final StackOverflow run_12 and Taxi run_07 joint checkpoints are referenced in stdout, not present in the archive.",
+  "dataset_revisions": "Not recorded in original run.",
+  "environment_reported": {
+    "torch": "2.14.1+cu130",
+    "lightning": "2.6.0",
+    "gpu": "Tesla T4"
+  }
+}

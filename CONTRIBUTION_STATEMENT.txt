@@ -1,0 +1,35 @@
+Contribution and assistance statement
+
+Project author: Kamilla Farzalieva, S11.
+Inherited research method: EventFlow by Gavin Kerrigan, Kai Nelson and Padhraic Smyth.
+Inherited code: github.com/GavinKerrigan/eventflow, MIT license, commit
+4c29a74ce9ed31405d1d247a9444d3259ea17b8d (recovered from saved stdout).
+Inherited components include the base Transformer, continuous interpolant, prior,
+conditional flow/count classes and the forecast-distance implementation.
+
+Project-specific additions: marked sequence/batch/data interfaces; categorical embedding
+and prediction head; masked discrete loss; joint flow class; finite-window stick-breaking
+coordinates; batch-safe Lightning adapters; matched-target type evaluation, history
+controls, validation decoder selection and approximate reverse-flow time-NLL diagnostics.
+The original paper's full seven-dataset/five-seed benchmark was not reproduced.
+
+AI assistance: Codex substantially assisted with implementation, debugging, notebook
+revision, evidence extraction, interpretation, report, scripts and presentation writing.
+Training outputs are preserved in the user-supplied executed Colab notebook. This
+statement does not certify that all code was independently authored or verified by the
+student. No additional independently verified contribution is asserted without evidence.
+
+Packaging checks: literal module extraction, Python source compilation, metric arithmetic,
+historical CSV minima/epoch counts, source hashes and LaTeX rendering are checked locally.
+These are not a fresh training run, checkpoint-binary audit or full statistical validation.
+
+Hardware recorded in the run: Tesla T4, CUDA-enabled PyTorch 2.14.1+cu130 and Lightning
+2.6.0. Full training wall-clock and peak GPU memory were not retained. The final labeled
+joint candidates have 30-epoch budgets and seed 123; comparators and Reddit use reused
+checkpoints. See the report and evidence/provenance.json for final run identities.
+
+Departures: non-proposal StackOverflow/Taxi partitions; unavailable Reddit marks;
+one selected final fresh seed; different history classifier; missing MSE/resource table;
+historical weight sensitivity instead of clean encoder/frozen-time/zero-mark ablations;
+conditional approximate NLL and invalid StackOverflow tied-time scores. No positive
+claim is substituted for missing evidence. Neither proposal hypothesis is supported.

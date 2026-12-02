@@ -1,0 +1,14 @@
+{
+  "upstream_url": "https://github.com/GavinKerrigan/eventflow",
+  "upstream_commit": "4c29a74ce9ed31405d1d247a9444d3259ea17b8d",
+  "upstream_evidence": "Saved stdout of executed notebook cell 5 contains short hash 4c29a74; full hash resolved from upstream.",
+  "source_notebook_sha256": "7b3be811931e5bcb9fbd2cc1579823a43e171a3e01661ccb2d215b610fc16b47",
+  "project_modules": {
+    "point_processes/marked_data.py": "05fb065045dabdf099b285dcad03b1220fb3401f2e5164a73fed5133ab8e6bb2",
+    "point_processes/marked_losses.py": "c649aadf93e11eb55c5bca216290fb08837b5efd201e72621370409a7a341b7f",
+    "flows/marked_conditional_flow.py": "8f8a73b7e2ecebe627e9facbd6f2b0d9b787367f1e7731ddf189c4bc6b20d2bc",
+    "nn/marked_transformer.py": "6a771675da3a87f2bf00f0077467f8a8c18d48c75106b564986a299fa632d438"
+  },
+  "extraction": "Literal module bodies from notebook cells 13,20,21,22; Gaussian-prior patch from cell 24 applied.",
+  "training_executed_during_packaging": false
+}

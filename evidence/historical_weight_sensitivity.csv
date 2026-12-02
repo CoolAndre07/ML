@@ -1,0 +1,9 @@
+dataset,weight,best_val_mark_loss,epochs,architecture_tag,checkpoint_path_in_record
+StackOverflow,0.25,1.4563654661178589,30,stickbreaking_nll_v1,/content/drive/MyDrive/QQQ/stackoverflow/marked_run_07/mark_sweep/w_0p25/checkpoints/best-epoch=14-val_mark_loss=1.4564.ckpt
+StackOverflow,0.5,1.4437334537506104,30,stickbreaking_nll_v1,/content/drive/MyDrive/QQQ/stackoverflow/marked_run_07/mark_sweep/w_0p5/checkpoints/best-epoch=14-val_mark_loss=1.4437.ckpt
+StackOverflow,1.0,1.4477473497390747,30,stickbreaking_nll_v1,/content/drive/MyDrive/QQQ/stackoverflow/marked_run_07/mark_sweep/w_1p0/checkpoints/best-epoch=15-val_mark_loss=1.4477.ckpt
+StackOverflow,2.0,1.424585223197937,30,stickbreaking_nll_v1,/content/drive/MyDrive/QQQ/stackoverflow/marked_run_07/mark_sweep/w_2p0/checkpoints/best-epoch=15-val_mark_loss=1.4246.ckpt
+Taxi,0.25,0.9652299284934998,30,stickbreaking_nll_v1,/content/drive/MyDrive/QQQ/taxi/marked_run_05/mark_sweep/w_0p25/checkpoints/best-epoch=04-val_mark_loss=0.9652.ckpt
+Taxi,0.5,0.9452347755432129,30,stickbreaking_nll_v1,/content/drive/MyDrive/QQQ/taxi/marked_run_05/mark_sweep/w_0p5/checkpoints/best-epoch=29-val_mark_loss=0.9452.ckpt
+Taxi,1.0,0.6995192766189575,30,stickbreaking_nll_v1,/content/drive/MyDrive/QQQ/taxi/marked_run_05/mark_sweep/w_1p0/checkpoints/best-epoch=28-val_mark_loss=0.6995.ckpt
+Taxi,2.0,0.5564509034156799,30,stickbreaking_nll_v1,/content/drive/MyDrive/QQQ/taxi/marked_run_05/mark_sweep/w_2p0/checkpoints/best-epoch=27-val_mark_loss=0.5565.ckpt
