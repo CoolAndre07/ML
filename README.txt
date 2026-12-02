@@ -23,6 +23,7 @@ QUICK CHECK (Python 3.10+, no ML dependencies or GPU)
 FIGURES (requires reportlab)
   python -m pip install reportlab
   python code/scripts/rebuild_figures.py
+Generated copies go to generated_figures/; frozen report/evidence figures are preserved.
 REPORT (from report/ with a TeX installation)
   tectonic Report.tex
 Alternatively use pdfLaTeX + BibTeX as described in report/README.txt.

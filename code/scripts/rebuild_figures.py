@@ -1,6 +1,6 @@
 """Generate report vector figures from saved evidence, without model inference."""
 from pathlib import Path
-import json, shutil
+import json
 from reportlab.graphics.shapes import Drawing,String
 from reportlab.graphics.charts.barcharts import HorizontalBarChart,VerticalBarChart
 from reportlab.graphics import renderPDF
@@ -8,10 +8,9 @@ from reportlab.lib import colors
 
 ROOT=Path(__file__).resolve().parents[2]
 records=json.loads((ROOT/'evidence'/'final_results.json').read_text(encoding='utf-8'))
-OUT=ROOT/'report'/'figures';OUT.mkdir(parents=True,exist_ok=True)
+OUT=ROOT/'generated_figures';OUT.mkdir(parents=True,exist_ok=True)
 def save(d,name):
     p=OUT/(name+'.pdf');renderPDF.drawToFile(d,str(p))
-    shutil.copy2(p,ROOT/'evidence'/'figures'/p.name)
 d=Drawing(455,170);c=HorizontalBarChart();c.x=88;c.y=35;c.width=325;c.height=115
 c.data=[[r['w1_reduction_pct'] for r in records]]
 c.categoryAxis.categoryNames=[r['dataset'] for r in records]

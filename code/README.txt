@@ -38,6 +38,7 @@ EXACT COMMANDS THAT DO NOT TRAIN
 From the submission_package root:
   python code/scripts/verify_package.py
   python code/scripts/rebuild_figures.py
+Generated copies go to generated_figures/; frozen report/evidence figures are preserved.
 To rebuild the report from report/ with a TeX installation:
   tectonic Report.tex
 or pdflatex Report.tex, bibtex Report, then pdflatex Report.tex twice.
